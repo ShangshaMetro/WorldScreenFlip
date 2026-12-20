@@ -6,7 +6,7 @@
 
 单文件 C# 写成的 Windows 屏保（`.scr`）：C# 5 语法、.NET Framework 4.x、仅依赖系统自带类库，不需要 Visual Studio、NuGet 包或伴随 DLL。
 
-> v6.2 · [MIT](LICENSE) · WorldScreenFlip v6.2 by 11004477
+>   [MIT](LICENSE) · WorldScreenFlip by 11004477
 
 ## 关键特性
 
@@ -64,6 +64,7 @@ CITY0=LOS ANGELES|Pacific Standard Time|洛杉矶|
 
 ## 历史版本
 
+v6.3 - 修复了一些已知问题；增加了一些未知问题。
 v6.2 - 修复了一些已知问题；增加了一些未知问题。
 
 ## 许可
