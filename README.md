@@ -6,6 +6,8 @@
 
 单文件 C# 写成的 Windows 屏保（`.scr`）：C# 5 语法、.NET Framework 4.x、仅依赖系统自带类库，不需要 Visual Studio、NuGet 包或伴随 DLL。
 
+<img width="1920" height="1080" alt="Snipaste_2026-12-20_15-49-34" src="https://github.com/user-attachments/assets/7fab2246-562e-4174-a1b8-2f1a56d26a05" />
+
 >   [MIT](LICENSE) · WorldScreenFlip by 11004477
 
 ## 关键特性
@@ -18,7 +20,7 @@
 - 60 余项设置与联动禁用；脏矩形渲染、全字形预热、15/30/60 帧可选
 - 无网络访问、无注册表写入、无自启动，只读写自身 `settings.ini`
 
-完整部署细节见 [部署说明.md](部署说明.md)。
+完整部署细节见 [部署说明.md](部署说明.md) 或 Source Code.zip-howtobuild.md (英文)。
 
 ## 编译与安装
 
