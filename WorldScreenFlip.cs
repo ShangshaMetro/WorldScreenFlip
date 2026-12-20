@@ -103,6 +103,8 @@ namespace WorldScreenFlip
             {"默认表", "預設表"},
             {"城市库只用中英, 第二语言名由中文名转换或自行填写", "城市庫只用中英, 第二語言名由中文名轉換或自行填寫"},
             {"本项目基于MIT许可开源。", "本專案基於MIT許可開源。"},
+            {"错字符检查间隔 (秒)", "錯字元檢查間隔 (秒)"},
+            {"每 N 秒自检全部格子: 发现不该显示的字符或与当前时间/相位不符的字符, 立即只重绘出错的格子; 0 = 关闭", "每 N 秒自檢全部格子: 發現不該顯示的字元或與目前時間/相位不符的字元, 立即只重繪出錯的格子; 0 = 關閉"},
             {"\r\n本项目基于MIT许可开源。", "\r\n本專案基於MIT許可開源。"},
             {"第二语言", "第二語言"},
             {"第二语言 (简体中文)", "第二語言 (簡體中文)"},
@@ -385,6 +387,8 @@ namespace WorldScreenFlip
             {"语言", "Language"},
             {"城市库只用中英, 第二语言名由中文名转换或自行填写", "The city database stores English + Chinese only; the secondary name is converted or typed by you"},
             {"本项目基于MIT许可开源。", "This project is open source under the MIT License."},
+            {"错字符检查间隔 (秒)", "Bad-character check interval (sec)"},
+            {"每 N 秒自检全部格子: 发现不该显示的字符或与当前时间/相位不符的字符, 立即只重绘出错的格子; 0 = 关闭", "Every N seconds all cells are verified: forbidden or out-of-phase characters are repainted immediately, only the affected cells; 0 = off"},
             {"\r\n本项目基于MIT许可开源。", "\r\nThis project is open source under the MIT License."},
             {"选择 English 时隐藏中文名与中文字体设置, 候选栏不再显示城市中文名", "Choosing English hides Chinese name and CJK font options; suggestions no longer show Chinese names"},
         };
@@ -1110,6 +1114,7 @@ namespace WorldScreenFlip
         public static bool ExitOnKey = true;
         public static bool ExitOnClick = true;
         public static int Fps = 60;              // 15 / 30 / 60
+        public static int VerifyIntervalSeconds = 5;  // 错字符自检间隔(秒), 0=关闭
         public static int CityFlipMode = 0;      // 0同时翻 1从上到下依次翻(仅城市列)
         public static int CityFlipStaggerMs = 45;
 
@@ -1118,8 +1123,8 @@ namespace WorldScreenFlip
         public const int WeekSlots = 3;
         public const int TotalSlots = CitySlots + 1 + TimeSlots + 1 + WeekSlots;
 
-        public const string Copyright = "WorldScreenFlip v6.2 by 11004477";
-        public const string Version = "v6.2";
+        public const string Copyright = "WorldScreenFlip v6.3 by 11004477";
+        public const string Version = "v6.3";
         public const string ReleaseNotes = "修复了一些已知问题；增加了一些未知问题。";
 
         // 多语言 / 第二语言
@@ -1176,6 +1181,7 @@ namespace WorldScreenFlip
             AccentColor = Color.FromArgb(120, 220, 200);
             MultiMonitor = true; ExitSensitivity = 12; ExitOnKey = true; ExitOnClick = true;
             Fps = 60; CityFlipMode = 0; CityFlipStaggerMs = 45;
+            VerifyIntervalSeconds = 5;
             UiLanguage = 0; SecondLang = 0; SecondLangLabel = "";
             Cities = DefaultCities();
         }
@@ -1206,7 +1212,7 @@ namespace WorldScreenFlip
             P(sb, "SeamColor", SeamColor); P(sb, "AccentColor", AccentColor);
             P(sb, "MultiMonitor", MultiMonitor); P(sb, "ExitSensitivity", ExitSensitivity);
             P(sb, "ExitOnKey", ExitOnKey); P(sb, "ExitOnClick", ExitOnClick);
-            P(sb, "Fps", Fps);
+            P(sb, "Fps", Fps); P(sb, "VerifyIntervalSeconds", VerifyIntervalSeconds);
             P(sb, "CityFlipMode", CityFlipMode); P(sb, "CityFlipStaggerMs", CityFlipStaggerMs);
             P(sb, "UiLanguage", UiLanguage); P(sb, "SecondLang", SecondLang);
             P(sb, "SecondLangLabel", SecondLangLabel);
@@ -1319,6 +1325,7 @@ namespace WorldScreenFlip
             ExitSensitivity = I(d, "ExitSensitivity", ExitSensitivity);
             ExitOnKey = B(d, "ExitOnKey", ExitOnKey); ExitOnClick = B(d, "ExitOnClick", ExitOnClick);
             Fps = I(d, "Fps", Fps);
+            VerifyIntervalSeconds = I(d, "VerifyIntervalSeconds", VerifyIntervalSeconds);
             CityFlipMode = I(d, "CityFlipMode", CityFlipMode);
             CityFlipStaggerMs = I(d, "CityFlipStaggerMs", CityFlipStaggerMs);
             UiLanguage = I(d, "UiLanguage", UiLanguage);
@@ -1341,6 +1348,7 @@ namespace WorldScreenFlip
             if (Gap < 0f) Gap = 0f; if (RowGap < 0f) RowGap = 0f;
             if (ExitSensitivity < 0) ExitSensitivity = 0; if (ExitSensitivity > 500) ExitSensitivity = 500;
             if (Fps != 15 && Fps != 30 && Fps != 60) Fps = 60;
+            if (VerifyIntervalSeconds < 0 || VerifyIntervalSeconds > 3600) VerifyIntervalSeconds = 5;
             if (CityFlipMode < 0 || CityFlipMode > 1) CityFlipMode = 0;
             if (CityFlipStaggerMs < 0) CityFlipStaggerMs = 0; if (CityFlipStaggerMs > 300) CityFlipStaggerMs = 300;
             if (GlyphScale < 1) GlyphScale = 1; if (GlyphScale > 3) GlyphScale = 3;
@@ -1957,6 +1965,32 @@ namespace WorldScreenFlip
             }
         }
 
+        // 自检修复: 只把出错的格子先清成纯黑, 再按当前格子状态重画, 消除残影与错字符
+        public void RepairCells(Board board, List<Point> cells)
+        {
+            if (cells.Count == 0) return;
+            if (board.Cache == null || board.Cache.Width != W || board.Cache.Height != H) return;
+            using (Graphics g = Graphics.FromImage(board.Cache))
+            using (SolidBrush black = new SolidBrush(Color.Black))
+            {
+                SetFast(g);
+                for (int i = 0; i < cells.Count; i++)
+                {
+                    Point p = cells[i];
+                    if (p.Y < 0 || p.Y >= board.Rows.Length || p.X < 0 || p.X >= board.Cols) continue;
+                    Cell cell = board.Rows[p.Y][p.X];
+                    float x = X0 + p.X * StepX, yy = Y0 + p.Y * StepY;
+                    g.CompositingMode = CompositingMode.SourceCopy;
+                    g.FillRectangle(black, x - 1f, yy - 1f,
+                                    (float)Math.Ceiling(Cw) + 2f, (float)Math.Ceiling(Ch) + 2f);
+                    g.CompositingMode = CompositingMode.SourceOver;
+                    char ch = cell.Animating ? cell.Old : cell.New;
+                    DrawHalf(g, x, yy, ch, true, 1f);
+                    DrawHalf(g, x, yy, ch, false, 1f);
+                }
+            }
+        }
+
         // 只重绘 clip 区域: 缓存恢复 + 动画格 + 秒针
         public void RenderRegion(Graphics g, Board board, long now, Rectangle clip)
         {
@@ -2061,6 +2095,7 @@ namespace WorldScreenFlip
         long lastPagePhase = -1;
         long lastRotatePhase = -1;
         long nameAnchorSec = 0;      // 轮播相位锚点: 保证启动后先播中文
+        long lastVerifyPhase = -1;
         string lastDate = "";
         List<Point> lastAnim = new List<Point>();
 
@@ -2214,15 +2249,17 @@ namespace WorldScreenFlip
             return (n + ps - 1) / ps;
         }
 
-        void RefreshTargets(long now, DateTime utc, int cityStaggerMs)
+        // 按当前时刻/相位算出"每一行应当显示的字符", 翻页驱动与定时自检共用同一份期望,
+        // 保证自检判据与实际画面来源完全一致
+        string[] BuildExpectedLines(DateTime utc, out bool showSecond)
         {
             long secTick = utc.Ticks / TimeSpan.TicksPerSecond;
             long namePhase = (secTick - nameAnchorSec) / Math.Max(1, Config.CityNameSwapSeconds);
             long pagePhase = secTick / Math.Max(1, Config.PageSeconds);
             long rotatePhase = secTick / Math.Max(1, Config.RotateSeconds);
-            // 全板统一相位: 偶数段播中文, 奇数段播英文, 启动后第一段必定是中文
+            // 全板统一相位: 偶数段播第二语言, 奇数段播英语, 启动后第一段必定是第二语言
             if (namePhase < 0) namePhase = 0;
-            bool showChinese = (namePhase % 2 == 0);
+            showSecond = (namePhase % 2 == 0);
             int pc = PageCount();
             int pageIndex = pc <= 1 ? 0 : (int)(pagePhase % pc);
             int rotateIndex = Config.Cities.Count == 0 ? 0 : (int)(rotatePhase % Config.Cities.Count);
@@ -2235,7 +2272,7 @@ namespace WorldScreenFlip
             }
             else if (Config.DisplayMode == 1)
             {
-                AddCityLine(lines, Config.Cities[rotateIndex], utc, showChinese);
+                AddCityLine(lines, Config.Cities[rotateIndex], utc, showSecond);
             }
             else if (Config.PageSize > 0 && Config.PageSize < n)
             {
@@ -2243,21 +2280,81 @@ namespace WorldScreenFlip
                 for (int k = 0; k < ps; k++)
                 {
                     int idx = (pageIndex * ps + k) % n;
-                    AddCityLine(lines, Config.Cities[idx], utc, showChinese);
+                    AddCityLine(lines, Config.Cities[idx], utc, showSecond);
                 }
             }
             else
             {
-                for (int i = 0; i < n; i++) AddCityLine(lines, Config.Cities[i], utc, showChinese);
+                for (int i = 0; i < n; i++) AddCityLine(lines, Config.Cities[i], utc, showSecond);
             }
+            return lines.ToArray();
+        }
 
-            if (board.Rows.Length != lines.Count)
+        void RefreshTargets(long now, DateTime utc, int cityStaggerMs)
+        {
+            bool showSecond;
+            string[] lines = BuildExpectedLines(utc, out showSecond);
+            if (board.Rows.Length != lines.Length)
             {
-                board.Resize(lines.Count);
-                renderer.Layout(ClientSize.Width, ClientSize.Height, lines.Count);
+                board.Resize(lines.Length);
+                renderer.Layout(ClientSize.Width, ClientSize.Height, lines.Length);
                 board.CacheDirty = true;
             }
-            board.Update(lines.ToArray(), now, cityStaggerMs);
+            board.Update(lines, now, cityStaggerMs);
+        }
+
+        // 不该显示的错字符: 控制字符 / 代理项 / 私用区 / 替换符 / 缺字方框 / 全角空格
+        static bool IllegalChar(char ch)
+        {
+            if (ch == ' ') return false;
+            if (ch < 0x20 || ch == 0x7f) return true;
+            if (ch >= 0xd800 && ch <= 0xdfff) return true;
+            if (ch >= 0xe000 && ch <= 0xf8ff) return true;
+            if (ch == '\ufffd' || ch == '\u25a1' || ch == '\u25af' || ch == '\u3000') return true;
+            return false;
+        }
+
+        // 城市列当前相位不允许的脚本: 英语相位出现汉字, 第二语言相位出现拉丁字母
+        static bool WrongScript(char ch, int col, bool showSecond)
+        {
+            if (ch == ' ' || col >= Config.CitySlots || IllegalChar(ch)) return false;
+            int mode = Config.CityNameMode;
+            if (mode == 0 || (mode == 3 && !showSecond)) return ch > 0x2e80;
+            if ((mode == 1 || (mode == 3 && showSecond)) && Config.SecondLang != 2)
+                return (ch >= 'A' && ch <= 'Z') || (ch >= 'a' && ch <= 'z');
+            return false;   // 双语同时 / 自定义第二语言允许任意文字
+        }
+
+        static char LegalChar(char ch, int col, bool showSecond)
+        {
+            return (IllegalChar(ch) || WrongScript(ch, col, showSecond)) ? ' ' : ch;
+        }
+
+        // 定时自检: 逐格比对"当前应显示字符"与格子状态, 找出错字符/显示错误字符的位置并就地校正
+        List<Point> VerifyCells(DateTime utc, out bool structureBad)
+        {
+            bool showSecond;
+            string[] want = BuildExpectedLines(utc, out showSecond);
+            structureBad = (want.Length != board.Rows.Length || board.Cols != Config.TotalSlots ||
+                            board.Cache == null || board.Cache.Width != renderer.W || board.Cache.Height != renderer.H);
+            List<Point> bad = new List<Point>();
+            if (structureBad) return bad;
+            for (int r = 0; r < board.Rows.Length; r++)
+                for (int c = 0; c < board.Cols; c++)
+                {
+                    char w = c < want[r].Length ? want[r][c] : ' ';
+                    char safe = LegalChar(w, c, showSecond);
+                    Cell cell = board.Rows[r][c];
+                    bool mismatch = (safe != w) || cell.New != safe;
+                    bool illegal = IllegalChar(cell.New) || IllegalChar(cell.Old) ||
+                                   WrongScript(cell.New, c, showSecond);
+                    if (!mismatch && !illegal) continue;
+                    if (IllegalChar(cell.Old)) cell.Old = ' ';
+                    cell.New = safe;
+                    if (!cell.Animating) cell.Old = safe;   // 动画格保留 Old 作为翻页起始
+                    bad.Add(new Point(c, r));
+                }
+            return bad;
         }
 
         void AddCityLine(List<string> lines, City c, DateTime utc, bool showChinese)
@@ -2320,6 +2417,31 @@ namespace WorldScreenFlip
             for (int i = 0; i < finished.Count; i++) dirty.Add(renderer.CellRect(finished[i].Y, finished[i].X));
             for (int i = 0; i < lastAnim.Count; i++) dirty.Add(renderer.CellRect(lastAnim[i].Y, lastAnim[i].X));
             lastAnim = anim;
+
+            // 定时自检: 每隔 N 秒(0=关闭)比对全部格子, 及时把错字符/显示错误的格子刷掉。
+            // 用 UTC 绝对秒作相位, 多屏同步且不随帧率漂移; 只在无动画时检查, 不误判翻页中间态。
+            if (Config.VerifyIntervalSeconds > 0 && anim.Count == 0 && board.Cache != null)
+            {
+                long verifyPhase = secTick / Config.VerifyIntervalSeconds;
+                if (verifyPhase != lastVerifyPhase)
+                {
+                    lastVerifyPhase = verifyPhase;
+                    bool structureBad;
+                    List<Point> bad = VerifyCells(utc, out structureBad);
+                    if (structureBad)
+                    {
+                        RefreshTargets(now, utc, 0);
+                        board.CacheDirty = true;
+                        dirty.Add(ClientRectangle);
+                    }
+                    else if (bad.Count > 0)
+                    {
+                        renderer.RepairCells(board, bad);
+                        for (int i = 0; i < bad.Count; i++)
+                            dirty.Add(renderer.CellRect(bad[i].Y, bad[i].X));
+                    }
+                }
+            }
 
             if ((Config.SecondMode & 2) != 0 && (Config.SweepSecond || phaseChanged))
                 dirty.Add(renderer.DialRect());
@@ -2430,7 +2552,7 @@ namespace WorldScreenFlip
         ColorButton cbBoard, cbText, cbGrid, cbSeam, cbAccent;
         // 页4 行为
         CheckBox chkMulti, chkKey, chkClick;
-        NumericUpDown numSens;
+        NumericUpDown numSens, numVerify;
         ComboBox cmbFps, cmbUiLang;
         bool uiReady = false;
 
@@ -3077,6 +3199,12 @@ namespace WorldScreenFlip
             perf.Left = 14; perf.Top = y + 2; perf.Width = 640; perf.Height = 44;
             perf.ForeColor = Color.FromArgb(80, 80, 80);
             host.Controls.Add(perf); y += 50;
+            numVerify = Num("错字符检查间隔 (秒)", Config.VerifyIntervalSeconds, 0, 3600, 0);
+            Label verifyTip = new Label();
+            verifyTip.Text = L10n.T("每 N 秒自检全部格子: 发现不该显示的字符或与当前时间/相位不符的字符, 立即只重绘出错的格子; 0 = 关闭");
+            verifyTip.Left = 14; verifyTip.Top = y + 2; verifyTip.Width = 640; verifyTip.Height = 30;
+            verifyTip.ForeColor = Color.FromArgb(80, 80, 80);
+            host.Controls.Add(verifyTip); y += 34;
             Sep("配置文件");
             Label l = new Label();
             l.Text = Config.IniPath;
@@ -3128,6 +3256,7 @@ namespace WorldScreenFlip
             Config.MultiMonitor = chkMulti.Checked;
             Config.ExitOnKey = chkKey.Checked; Config.ExitOnClick = chkClick.Checked;
             Config.ExitSensitivity = (int)numSens.Value;
+            Config.VerifyIntervalSeconds = (int)numVerify.Value;
             int[] fps = { 60, 30, 15 };
             Config.Fps = fps[Math.Max(0, Math.Min(2, cmbFps.SelectedIndex))];
             Config.CityFlipMode = cmbCityFlip.SelectedIndex;
