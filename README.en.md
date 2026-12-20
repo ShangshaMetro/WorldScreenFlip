@@ -6,7 +6,9 @@
 
 A Windows screensaver (`.scr`) written as a single C# file: C# 5 syntax, .NET Framework 4.x, system libraries only. No Visual Studio, NuGet packages, or companion DLLs.
 
-> v6.2 · [MIT](LICENSE) · WorldScreenFlip v6.2 by 11004477
+<img width="1920" height="1080" alt="Snipaste_2026-12-20_15-49-34" src="https://github.com/user-attachments/assets/a64bb516-a1f6-42b7-80c9-8d4eec6e645d" />
+
+>  [MIT](LICENSE) · WorldScreenFlip by 11004477
 
 ## Key Features
 
@@ -18,7 +20,7 @@ A Windows screensaver (`.scr`) written as a single C# file: C# 5 syntax, .NET Fr
 - 60+ settings with linked disabling; dirty-rectangle rendering, glyph pre-warming, 15/30/60 fps
 - No network access, registry writes, or auto-start; only its own `settings.ini` is read/written
 
-Full deployment details: [部署说明.md](部署说明.md) (Chinese).
+Full deployment details: [部署说明.md](部署说明.md) (Chinese) or Source Code.zip-howtobuild.md (English).
 
 ## Build & Install
 
@@ -64,6 +66,7 @@ Common keys: `CityNameMode=3`, `CityNameSwapSeconds=5`, `PageSize=8`, `PageSecon
 
 ## Version History
 
+v6.3 - Fixed some known issues; added some unknown ones.
 v6.2 - Fixed some known issues; added some unknown ones.
 
 ## License
@@ -72,6 +75,6 @@ v6.2 - Fixed some known issues; added some unknown ones.
 
 ---
 
-感谢您支持个人开发者！ / Thank you for supporting an individual developer!
+Thank you for supporting an individual developer!
 
-使用人工智能辅助创作声明 / AI-assisted creation notice: Parts of the code, documentation and wording in this project were generated or organized with AI assistance; the final content was reviewed, compiled and verified by the author.
+AI-assisted creation notice: Parts of the code, documentation and wording in this project were generated or organized with AI assistance; the final content was reviewed, compiled and verified by the author.
