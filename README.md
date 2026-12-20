@@ -71,7 +71,7 @@ v6.2 - 修复了一些已知问题；增加了一些未知问题。
 
 ## 许可
 
-[MIT License](LICENSE)，Copyright (c) 2026 11004477。
+[MIT License](LICENSE)，Copyright (c) 2026 11004477 / Shangsha Metro / Manson Mai.
 
 ---
 
