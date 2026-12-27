@@ -2,7 +2,7 @@
 
 **简体中文** | [English](README.en.md)
 
-> ⚠️ **本项目目前存在较多问题，尽管不会对您的电脑造成影响，但作屏保前请三思。**
+## ⚠️ **本项目目前存在较多问题，尽管不会对您的电脑造成影响，但作屏保前请三思。**
 
 单文件 C# 写成的 Windows 屏保（`.scr`）：C# 5 语法、.NET Framework 4.x、仅依赖系统自带类库，不需要 Visual Studio、NuGet 包或伴随 DLL。
 
@@ -22,11 +22,19 @@
 
 完整部署细节见 [部署说明.md](部署说明.md) 或 Source Code.zip-howtobuild.md (英文)。
 
+## 首次使用
+
+1.打开系统屏幕保护设置，在下拉框中选择 WorldScreenFlip。
+
+<img width="461" height="506" alt="image" src="https://github.com/user-attachments/assets/83d93667-c12b-4b2c-ba66-4af7055a63b4" />
+
+2.设置完成后即可开始使用。
+
 ## 编译与安装
 
 环境：Windows 7/8/10/11 + .NET Framework 4.x（Win 8/10/11 自带 4.8）。
 
-双击 `build.bat` 一键编译出 `WorldScreenFlip.scr`；手动编译：
+手动编译：
 
 ```bat
 "%WINDIR%\Microsoft.NET\Framework64\v4.0.30319\csc.exe" ^
@@ -60,21 +68,22 @@ CITY0=LOS ANGELES|Pacific Standard Time|洛杉矶|
 
 常用键：`CityNameMode=3`、`CityNameSwapSeconds=5`、`PageSize=8`、`PageSeconds=10`、`Fps=30`、`GlyphScale=2`、`TextQuality=1`、`UiLanguage=0`、`SecondLang=0`、`CityFlipMode=1`、`CityFlipStaggerMs=45`。数值加载时自动夹紧，旧版两段/三段格式兼容；升级自 `FlipClock` 会自动读取旧 ini。
 
-## 仓库文件
-
-`WorldScreenFlip.cs`（源码）、`build.bat`（一键编译）、`README.md`、`README.en.md`、`部署说明.md`、`LICENSE`、`.gitignore`。
-
-## 历史版本
+## 版本
 
 v6.3 - 修复了一些已知问题；增加了一些未知问题。
-v6.2 - 修复了一些已知问题；增加了一些未知问题。
+
+部分版本可能未对公众展示。
 
 ## 许可
 
-[MIT License](LICENSE)，Copyright (c) 2026 11004477 / Shangsha Metro / Manson Mai.
+本项目基于 [MIT License](LICENSE) 开源。
+
+**Copyright (c) 2026 11004477 / Shangsha Metro / Manson Mai.**
 
 ---
 
 感谢您支持个人开发者！
 
-使用人工智能辅助创作声明：本项目在开发过程中使用人工智能辅助生成与整理部分代码、文档及文案；最终内容由作者整理、编译与核对。
+使用人工智能辅助创作声明：本项目在开发过程中可能使用人工智能辅助生成部分代码、文档及文案。
+
+本页面使用人工智能翻译，其翻译的结果不一定100%准确。
